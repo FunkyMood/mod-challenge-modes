@@ -25,7 +25,26 @@ enum ChallengeModeSettings
     SETTING_VERY_SLOW_XP_GAIN  = 5,
     SETTING_QUEST_XP_ONLY      = 6,
     SETTING_IRON_MAN           = 7,
-    HARDCORE_DEAD              = 8
+    HARDCORE_DEAD              = 8,
+    // Tracks the highest level the shared reward ladder has already paid out for a
+    // player. All challenges share the same ladder, and several non-exclusive ones
+    // (e.g. QuestXpOnly + ItemQualityLevel) can be active at once - without this,
+    // each active challenge's OnPlayerLevelChanged would pay the same level's
+    // rewards out again.
+    REWARD_LEVEL_CLAIMED       = 9
+};
+
+// Custom milestone item rewards at level 60 and 80, mailed on top of whatever the
+// per-challenge config specifies for those levels. Not put through the config's
+// single-item-per-level ItemRewards map because the level 60 reward differs by
+// faction, and level 80 mails two items at once.
+enum ChallengeModeMilestoneItems
+{
+    ITEM_CORRUPTED_ASHBRINGER      = 22691,
+    ITEM_GRAND_MARSHALS_STAVE      = 18873, // Alliance PvP staff, level 60 milestone
+    ITEM_HIGH_WARLORDS_WAR_STAFF   = 18874, // Horde PvP staff, level 60 milestone
+    ITEM_FROSTMOURNE                = 33475, // Level 80 milestone
+    ITEM_ARCHUS_GREATSTAFF          = 50731  // Level 80 milestone
 };
 
 enum AllowedProfessions

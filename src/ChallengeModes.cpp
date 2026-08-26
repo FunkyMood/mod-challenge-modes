@@ -346,11 +346,34 @@ void OnPlayerLevelChanged(Player* player, uint8 /*oldlevel*/) override
         return;
     }
 
+    uint8 level = player->GetLevel();
+
+    // All challenges share the same reward ladder, and a player can have several
+    // non-exclusive ones active together - guard so the ladder pays out once per
+    // level reached, not once per active challenge.
+    uint32 lastClaimedLevel = player->GetPlayerSetting("mod-challenge-modes", REWARD_LEVEL_CLAIMED).value;
+    if (level <= lastClaimedLevel)
+    {
+        return;
+    }
+    player->UpdatePlayerSetting("mod-challenge-modes", REWARD_LEVEL_CLAIMED, level);
+
+    if (level == 60)
+    {
+        player->SendItemRetrievalMail({ { ITEM_CORRUPTED_ASHBRINGER, 1 } });
+        uint32 staffEntry = player->GetTeamId() == TEAM_ALLIANCE ? ITEM_GRAND_MARSHALS_STAVE : ITEM_HIGH_WARLORDS_WAR_STAFF;
+        player->SendItemRetrievalMail({ { staffEntry, 1 } });
+    }
+    else if (level == 80)
+    {
+        player->SendItemRetrievalMail({ { ITEM_FROSTMOURNE, 1 } });
+        player->SendItemRetrievalMail({ { ITEM_ARCHUS_GREATSTAFF, 1 } });
+    }
+
     const std::unordered_map<uint8, uint32>* titleRewardMap = sChallengeModes->getTitleMapForChallenge(settingName);
     const std::unordered_map<uint8, uint32>* talentRewardMap = sChallengeModes->getTalentMapForChallenge(settingName);
     const std::unordered_map<uint8, uint32>* itemRewardMap = sChallengeModes->getItemMapForChallenge(settingName);
     const std::unordered_map<uint8, uint32>* achievementRewardMap = sChallengeModes->getAchievementMapForChallenge(settingName);
-    uint8 level = player->GetLevel();
 
     if (mapContainsKey(titleRewardMap, level))
     {
@@ -445,7 +468,7 @@ public:
         killed->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_DEAD, 1);
     }
 
-    void OnPlayerResurrect(Player* player, float /*restore_percent*/, bool /*applySickness*/) override
+    void OnPlayerResurrect(Player* player, float /*restore_percent*/, bool& /*applySickness*/) override
     {
         if (!sChallengeModes->challengeEnabledForPlayer(SETTING_HARDCORE, player))
         {
@@ -626,7 +649,7 @@ class ChallengeMode_IronMan : public ChallengeMode
 public:
     ChallengeMode_IronMan() : ChallengeMode("ChallengeMode_IronMan", SETTING_IRON_MAN) {}
 
-    void OnPlayerResurrect(Player* player, float /*restore_percent*/, bool /*applySickness*/) override
+    void OnPlayerResurrect(Player* player, float /*restore_percent*/, bool& /*applySickness*/) override
     {
         if (!sChallengeModes->challengeEnabledForPlayer(SETTING_IRON_MAN, player))
         {
@@ -783,58 +806,61 @@ public:
     {
         explicit gobject_challenge_modesAI(GameObject* object) : GameObjectAI(object) { };
 
-        bool CanBeSeen(Player const* player) override
+        bool CanBeSeen(Player const* /*player*/) override
         {
-            if ((player->GetLevel() > 1 && player->getClass() != CLASS_DEATH_KNIGHT) || (player->GetLevel() > 55))
-            {
-                return false;
-            }
             return sChallengeModes->enabled();
         }
     };
 
+    // Gossip action sender: 0 = enable the challenge, 1 = disable it. Reusing
+    // AddGossipItemFor's sender field this way avoids needing a second action
+    // id range for the same set of challenges.
+    static constexpr uint32 GOSSIP_SENDER_ENABLE = 0;
+    static constexpr uint32 GOSSIP_SENDER_DISABLE = 1;
+
+    static void AddToggleGossipItem(Player* player, ChallengeModeSettings setting, char const* enableText, char const* disableText, bool blockedByOther)
+    {
+        if (!sChallengeModes->challengeEnabled(setting))
+        {
+            return;
+        }
+        if (playerSettingEnabled(player, setting))
+        {
+            AddGossipItemFor(player, GOSSIP_ICON_CHAT, disableText, GOSSIP_SENDER_DISABLE, setting);
+        }
+        else if (!blockedByOther)
+        {
+            AddGossipItemFor(player, GOSSIP_ICON_CHAT, enableText, GOSSIP_SENDER_ENABLE, setting);
+        }
+    }
+
     bool OnGossipHello(Player* player, GameObject* go) override
     {
-        if (sChallengeModes->challengeEnabled(SETTING_HARDCORE) && !playerSettingEnabled(player, SETTING_HARDCORE) && !playerSettingEnabled(player, SETTING_SEMI_HARDCORE))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用极限模式", 0, SETTING_HARDCORE);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_SEMI_HARDCORE) && !playerSettingEnabled(player, SETTING_HARDCORE) && !playerSettingEnabled(player, SETTING_SEMI_HARDCORE))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用半极限模式", 0, SETTING_SEMI_HARDCORE);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_SELF_CRAFTED) && !playerSettingEnabled(player, SETTING_SELF_CRAFTED) && !playerSettingEnabled(player, SETTING_IRON_MAN))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用自制装备模式", 0, SETTING_SELF_CRAFTED);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_ITEM_QUALITY_LEVEL) && !playerSettingEnabled(player, SETTING_ITEM_QUALITY_LEVEL))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用低品质装备模式", 0, SETTING_ITEM_QUALITY_LEVEL);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_SLOW_XP_GAIN) && !playerSettingEnabled(player, SETTING_SLOW_XP_GAIN) && !playerSettingEnabled(player, SETTING_VERY_SLOW_XP_GAIN))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用慢速经验模式", 0, SETTING_SLOW_XP_GAIN);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_VERY_SLOW_XP_GAIN) && !playerSettingEnabled(player, SETTING_SLOW_XP_GAIN) && !playerSettingEnabled(player, SETTING_VERY_SLOW_XP_GAIN))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用极慢经验模式", 0, SETTING_VERY_SLOW_XP_GAIN);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_QUEST_XP_ONLY) && !playerSettingEnabled(player, SETTING_QUEST_XP_ONLY))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用任务经验专属模式", 0, SETTING_QUEST_XP_ONLY);
-        }
-        if (sChallengeModes->challengeEnabled(SETTING_IRON_MAN) && !playerSettingEnabled(player, SETTING_IRON_MAN) && !playerSettingEnabled(player, SETTING_SELF_CRAFTED))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "启用铁人模式", 0, SETTING_IRON_MAN);
-        }
+        bool const hardcoreActive = playerSettingEnabled(player, SETTING_HARDCORE);
+        bool const semiHardcoreActive = playerSettingEnabled(player, SETTING_SEMI_HARDCORE);
+        bool const selfCraftedActive = playerSettingEnabled(player, SETTING_SELF_CRAFTED);
+        bool const ironManActive = playerSettingEnabled(player, SETTING_IRON_MAN);
+        bool const slowXpActive = playerSettingEnabled(player, SETTING_SLOW_XP_GAIN);
+        bool const verySlowXpActive = playerSettingEnabled(player, SETTING_VERY_SLOW_XP_GAIN);
+
+        AddToggleGossipItem(player, SETTING_HARDCORE, "Enable Hardcore mode", "Disable Hardcore mode", hardcoreActive || semiHardcoreActive);
+        AddToggleGossipItem(player, SETTING_SEMI_HARDCORE, "Enable Semi-Hardcore mode", "Disable Semi-Hardcore mode", hardcoreActive || semiHardcoreActive);
+        AddToggleGossipItem(player, SETTING_SELF_CRAFTED, "Enable Self-Crafted mode", "Disable Self-Crafted mode", selfCraftedActive || ironManActive);
+        AddToggleGossipItem(player, SETTING_ITEM_QUALITY_LEVEL, "Enable Item Quality Level mode", "Disable Item Quality Level mode", false);
+        AddToggleGossipItem(player, SETTING_SLOW_XP_GAIN, "Enable Slow XP Gain mode", "Disable Slow XP Gain mode", slowXpActive || verySlowXpActive);
+        AddToggleGossipItem(player, SETTING_VERY_SLOW_XP_GAIN, "Enable Very Slow XP Gain mode", "Disable Very Slow XP Gain mode", slowXpActive || verySlowXpActive);
+        AddToggleGossipItem(player, SETTING_QUEST_XP_ONLY, "Enable Quest XP Only mode", "Disable Quest XP Only mode", false);
+        AddToggleGossipItem(player, SETTING_IRON_MAN, "Enable Iron Man mode", "Disable Iron Man mode", selfCraftedActive || ironManActive);
+
         SendGossipMenuFor(player, 12669, go->GetGUID());
         return true;
     }
 
-    bool OnGossipSelect(Player* player, GameObject* /*go*/, uint32 /*sender*/, uint32 action) override
+    bool OnGossipSelect(Player* player, GameObject* /*go*/, uint32 sender, uint32 action) override
     {
-        player->UpdatePlayerSetting("mod-challenge-modes", action, 1);
-        ChatHandler(player->GetSession()).PSendSysMessage("挑战模式已启用。");
+        bool const enabling = (sender == GOSSIP_SENDER_ENABLE);
+        player->UpdatePlayerSetting("mod-challenge-modes", action, enabling ? 1 : 0);
+        ChatHandler(player->GetSession()).PSendSysMessage(enabling ? "Challenge mode enabled." : "Challenge mode disabled.");
         CloseGossipMenuFor(player);
         return true;
     }
