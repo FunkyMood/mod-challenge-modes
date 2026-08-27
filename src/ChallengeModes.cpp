@@ -39,6 +39,9 @@ bool ChallengeModes::challengeEnabled(ChallengeModeSettings setting) const
             return questXpOnlyEnable;
         case SETTING_IRON_MAN:
             return ironManEnable;
+        case SETTING_ARTISAN:
+            return artisanEnable;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -65,6 +68,9 @@ uint32 ChallengeModes::getDisableLevel(ChallengeModeSettings setting) const
             return questXpOnlyDisableLevel;
         case SETTING_IRON_MAN:
             return ironManDisableLevel;
+        case SETTING_ARTISAN:
+            return artisanDisableLevel;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -91,6 +97,9 @@ float ChallengeModes::getXpBonusForChallenge(ChallengeModeSettings setting) cons
             return questXpOnlyXpBonus;
         case SETTING_IRON_MAN:
             return ironManXpBonus;
+        case SETTING_ARTISAN:
+            return artisanXpBonus;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -117,6 +126,9 @@ const std::unordered_map<uint8, uint32> *ChallengeModes::getTitleMapForChallenge
             return &questXpOnlyTitleRewards;
         case SETTING_IRON_MAN:
             return &ironManTitleRewards;
+        case SETTING_ARTISAN:
+            return &artisanTitleRewards;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -143,6 +155,9 @@ const std::unordered_map<uint8, uint32> *ChallengeModes::getTalentMapForChalleng
             return &questXpOnlyTalentRewards;
         case SETTING_IRON_MAN:
             return &ironManTalentRewards;
+        case SETTING_ARTISAN:
+            return &artisanTalentRewards;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -169,6 +184,9 @@ const std::unordered_map<uint8, uint32> *ChallengeModes::getItemMapForChallenge(
             return &questXpOnlyItemRewards;
         case SETTING_IRON_MAN:
             return &ironManItemRewards;
+        case SETTING_ARTISAN:
+            return &artisanItemRewards;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -195,6 +213,9 @@ uint32 ChallengeModes::getItemRewardAmount(ChallengeModeSettings setting) const
             return questXpOnlyItemRewardAmount;
         case SETTING_IRON_MAN:
             return ironManItemRewardAmount;
+        case SETTING_ARTISAN:
+            return artisanItemRewardAmount;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -221,6 +242,9 @@ const std::unordered_map<uint8, uint32> *ChallengeModes::getAchievementMapForCha
             return &questXpOnlyAchievementReward;
         case SETTING_IRON_MAN:
             return &ironManAchievementReward;
+        case SETTING_ARTISAN:
+            return &artisanAchievementReward;
+        case REWARD_LEVEL_CLAIMED:
         case HARDCORE_DEAD:
             break;
     }
@@ -277,6 +301,7 @@ private:
             sChallengeModes->verySlowXpGainEnable    = sConfigMgr->GetOption<bool>("VerySlowXpGain.Enable", true);
             sChallengeModes->questXpOnlyEnable       = sConfigMgr->GetOption<bool>("QuestXpOnly.Enable", true);
             sChallengeModes->ironManEnable           = sConfigMgr->GetOption<bool>("IronMan.Enable", true);
+            sChallengeModes->artisanEnable           = sConfigMgr->GetOption<bool>("Artisan.Enable", true);
 
             sChallengeModes->hardcoreDisableLevel          = sConfigMgr->GetOption<uint32>("Hardcore.DisableLevel", 0);
             sChallengeModes->semiHardcoreDisableLevel      = sConfigMgr->GetOption<uint32>("SemiHardcore.DisableLevel", 0);
@@ -286,6 +311,7 @@ private:
             sChallengeModes->verySlowXpGainDisableLevel    = sConfigMgr->GetOption<uint32>("VerySlowXpGain.DisableLevel", 0);
             sChallengeModes->questXpOnlyDisableLevel       = sConfigMgr->GetOption<uint32>("QuestXpOnly.DisableLevel", 0);
             sChallengeModes->ironManDisableLevel           = sConfigMgr->GetOption<uint32>("IronMan.DisableLevel", 0);
+            sChallengeModes->artisanDisableLevel           = sConfigMgr->GetOption<uint32>("Artisan.DisableLevel", 0);
 
             sChallengeModes->hardcoreXpBonus         = sConfigMgr->GetOption<float>("Hardcore.XPMultiplier", 1.0f);
             sChallengeModes->semiHardcoreXpBonus     = sConfigMgr->GetOption<float>("SemiHardcore.XPMultiplier", 1.0f);
@@ -295,6 +321,7 @@ private:
             sChallengeModes->slowXpGainBonus         = sConfigMgr->GetOption<float>("SlowXpGain.XPMultiplier", 0.50f);
             sChallengeModes->verySlowXpGainBonus     = sConfigMgr->GetOption<float>("VerySlowXpGain.XPMultiplier", 0.25f);
             sChallengeModes->ironManXpBonus          = sConfigMgr->GetOption<float>("IronMan.XPMultiplier", 1.0f);
+            sChallengeModes->artisanXpBonus          = sConfigMgr->GetOption<float>("Artisan.XPMultiplier", 1.0f);
 
             sChallengeModes->hardcoreItemRewardAmount         = sConfigMgr->GetOption<uint32>("Hardcore.ItemRewardAmount", 1);
             sChallengeModes->semiHardcoreItemRewardAmount     = sConfigMgr->GetOption<uint32>("SemiHardcore.ItemRewardAmount", 1);
@@ -304,6 +331,7 @@ private:
             sChallengeModes->verySlowXpGainItemRewardAmount   = sConfigMgr->GetOption<uint32>("VerySlowXpGain.ItemRewardAmount", 1);
             sChallengeModes->questXpOnlyItemRewardAmount      = sConfigMgr->GetOption<uint32>("QuestXpOnly.ItemRewardAmount", 1);
             sChallengeModes->ironManItemRewardAmount          = sConfigMgr->GetOption<uint32>("IronMan.ItemRewardAmount", 1);
+            sChallengeModes->artisanItemRewardAmount          = sConfigMgr->GetOption<uint32>("Artisan.ItemRewardAmount", 1);
 
             LoadStringToMap(sChallengeModes->hardcoreAchievementReward, sConfigMgr->GetOption<std::string>("Hardcore.AchievementReward", ""));
             LoadStringToMap(sChallengeModes->semiHardcoreAchievementReward, sConfigMgr->GetOption<std::string>("SemiHardcore.AchievementReward", ""));
@@ -313,6 +341,7 @@ private:
             LoadStringToMap(sChallengeModes->verySlowXpGainAchievementReward, sConfigMgr->GetOption<std::string>("VerySlowXpGain.AchievementReward", ""));
             LoadStringToMap(sChallengeModes->questXpOnlyAchievementReward, sConfigMgr->GetOption<std::string>("QuestXpOnly.AchievementReward", ""));
             LoadStringToMap(sChallengeModes->ironManAchievementReward, sConfigMgr->GetOption<std::string>("IronMan.AchievementReward", ""));
+            LoadStringToMap(sChallengeModes->artisanAchievementReward, sConfigMgr->GetOption<std::string>("Artisan.AchievementReward", ""));
         }
     }
 };
@@ -425,6 +454,22 @@ private:
     ChallengeModeSettings settingName;
 };
 
+// A fallen Hardcore character stays fallen - but is never disconnected for it.
+// Upstream kicked the player to the login screen on death, on release and on
+// login, which reads as a crash rather than a consequence, and left them with
+// no explanation of what had happened. Staying in the world as a permanent
+// ghost carries the same finality and can actually be understood.
+static void AnnounceHardcoreDeath(Player* player)
+{
+    if (!player || !player->GetSession())
+    {
+        return;
+    }
+
+    ChatHandler(player->GetSession()).PSendSysMessage(
+        "|cffff0000Your Hardcore life is over. This character cannot be revived.|r");
+}
+
 class ChallengeMode_Hardcore : public ChallengeMode
 {
 public:
@@ -437,7 +482,7 @@ public:
             return;
         }
         player->KillPlayer();
-        player->GetSession()->KickPlayer(std::string("极限模式角色已死亡"));
+        AnnounceHardcoreDeath(player);
     }
 
     void OnPlayerReleasedGhost(Player* player) override
@@ -447,7 +492,7 @@ public:
             return;
         }
         player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_DEAD, 1);
-        player->GetSession()->KickPlayer(std::string("极限模式角色已死亡"));
+        AnnounceHardcoreDeath(player);
     }
 
     void OnPlayerPVPKill(Player* /*killer*/, Player* killed) override
@@ -477,7 +522,7 @@ public:
         // A better implementation is to not allow the resurrect but this will need a new hook added first
         player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_DEAD, 1);
         player->KillPlayer();
-        player->GetSession()->KickPlayer(std::string("极限模式角色已死亡"));
+        AnnounceHardcoreDeath(player);
     }
 
     void OnPlayerGiveXP(Player* player, uint32& amount, Unit* victim, uint8 xpSource) override
@@ -644,6 +689,60 @@ public:
     }
 };
 
+// Experience from professions and nothing else. mod-profession-experience
+// runs the OnPlayerGiveXP hook with PROFESSION_XP_SOURCE before handing its
+// experience over, and passes the amount by reference - so letting that one
+// source through and zeroing every other is the whole challenge.
+//
+// Deliberately no OnPlayerLevelChanged override that skips the base class:
+// the shared reward ladder lives there and Artisan earns it like the rest.
+class ChallengeMode_Artisan : public ChallengeMode
+{
+public:
+    ChallengeMode_Artisan() : ChallengeMode("ChallengeMode_Artisan", SETTING_ARTISAN) {}
+
+    void OnPlayerGiveXP(Player* player, uint32& amount, Unit* victim, uint8 xpSource) override
+    {
+        if (!sChallengeModes->challengeEnabledForPlayer(SETTING_ARTISAN, player))
+        {
+            return;
+        }
+
+        if (xpSource != PROFESSION_XP_SOURCE)
+        {
+            amount = 0;
+            return;
+        }
+
+        ChallengeMode::OnPlayerGiveXP(player, amount, victim, xpSource);
+    }
+
+    void OnPlayerLevelChanged(Player* player, uint8 oldlevel) override
+    {
+        ChallengeMode::OnPlayerLevelChanged(player, oldlevel);
+    }
+
+    void OnPlayerUpdate(Player* player, uint32 /*p_time*/) override
+    {
+        if (!sChallengeModes->challengeEnabledForPlayer(SETTING_ARTISAN, player))
+        {
+            return;
+        }
+
+        // Rested experience is only ever spent on creature kills - Player::GiveXP
+        // applies it as `victim ? GetXPRestBonus(xp) : 0`, and profession
+        // experience arrives with no victim. For an Artisan the blue bar would
+        // therefore fill up and sit there for good, advertising a bonus that can
+        // never be collected. Holding it at zero is honest about that; the
+        // alternative, making profession XP consume rest, would mean changing
+        // GiveXP's signature across the core to carry the source down into it.
+        if (player->GetRestBonus() > 0.0f)
+        {
+            player->SetRestBonus(0.0f);
+        }
+    }
+};
+
 class ChallengeMode_IronMan : public ChallengeMode
 {
 public:
@@ -791,91 +890,16 @@ public:
 
 };
 
-class gobject_challenge_modes : public GameObjectScript
-{
-private:
-    static bool playerSettingEnabled(Player* player, uint8 settingIndex)
-    {
-        return player->GetPlayerSetting("mod-challenge-modes", settingIndex).value;
-    }
-
-public:
-    gobject_challenge_modes() : GameObjectScript("gobject_challenge_modes") { }
-
-    struct gobject_challenge_modesAI: GameObjectAI
-    {
-        explicit gobject_challenge_modesAI(GameObject* object) : GameObjectAI(object) { };
-
-        bool CanBeSeen(Player const* /*player*/) override
-        {
-            return sChallengeModes->enabled();
-        }
-    };
-
-    // Gossip action sender: 0 = enable the challenge, 1 = disable it. Reusing
-    // AddGossipItemFor's sender field this way avoids needing a second action
-    // id range for the same set of challenges.
-    static constexpr uint32 GOSSIP_SENDER_ENABLE = 0;
-    static constexpr uint32 GOSSIP_SENDER_DISABLE = 1;
-
-    static void AddToggleGossipItem(Player* player, ChallengeModeSettings setting, char const* enableText, char const* disableText, bool blockedByOther)
-    {
-        if (!sChallengeModes->challengeEnabled(setting))
-        {
-            return;
-        }
-        if (playerSettingEnabled(player, setting))
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, disableText, GOSSIP_SENDER_DISABLE, setting);
-        }
-        else if (!blockedByOther)
-        {
-            AddGossipItemFor(player, GOSSIP_ICON_CHAT, enableText, GOSSIP_SENDER_ENABLE, setting);
-        }
-    }
-
-    bool OnGossipHello(Player* player, GameObject* go) override
-    {
-        bool const hardcoreActive = playerSettingEnabled(player, SETTING_HARDCORE);
-        bool const semiHardcoreActive = playerSettingEnabled(player, SETTING_SEMI_HARDCORE);
-        bool const selfCraftedActive = playerSettingEnabled(player, SETTING_SELF_CRAFTED);
-        bool const ironManActive = playerSettingEnabled(player, SETTING_IRON_MAN);
-        bool const slowXpActive = playerSettingEnabled(player, SETTING_SLOW_XP_GAIN);
-        bool const verySlowXpActive = playerSettingEnabled(player, SETTING_VERY_SLOW_XP_GAIN);
-
-        AddToggleGossipItem(player, SETTING_HARDCORE, "Enable Hardcore mode", "Disable Hardcore mode", hardcoreActive || semiHardcoreActive);
-        AddToggleGossipItem(player, SETTING_SEMI_HARDCORE, "Enable Semi-Hardcore mode", "Disable Semi-Hardcore mode", hardcoreActive || semiHardcoreActive);
-        AddToggleGossipItem(player, SETTING_SELF_CRAFTED, "Enable Self-Crafted mode", "Disable Self-Crafted mode", selfCraftedActive || ironManActive);
-        AddToggleGossipItem(player, SETTING_ITEM_QUALITY_LEVEL, "Enable Item Quality Level mode", "Disable Item Quality Level mode", false);
-        AddToggleGossipItem(player, SETTING_SLOW_XP_GAIN, "Enable Slow XP Gain mode", "Disable Slow XP Gain mode", slowXpActive || verySlowXpActive);
-        AddToggleGossipItem(player, SETTING_VERY_SLOW_XP_GAIN, "Enable Very Slow XP Gain mode", "Disable Very Slow XP Gain mode", slowXpActive || verySlowXpActive);
-        AddToggleGossipItem(player, SETTING_QUEST_XP_ONLY, "Enable Quest XP Only mode", "Disable Quest XP Only mode", false);
-        AddToggleGossipItem(player, SETTING_IRON_MAN, "Enable Iron Man mode", "Disable Iron Man mode", selfCraftedActive || ironManActive);
-
-        SendGossipMenuFor(player, 12669, go->GetGUID());
-        return true;
-    }
-
-    bool OnGossipSelect(Player* player, GameObject* /*go*/, uint32 sender, uint32 action) override
-    {
-        bool const enabling = (sender == GOSSIP_SENDER_ENABLE);
-        player->UpdatePlayerSetting("mod-challenge-modes", action, enabling ? 1 : 0);
-        ChatHandler(player->GetSession()).PSendSysMessage(enabling ? "Challenge mode enabled." : "Challenge mode disabled.");
-        CloseGossipMenuFor(player);
-        return true;
-    }
-
-    GameObjectAI* GetAI(GameObject* object) const override
-    {
-        return new gobject_challenge_modesAI(object);
-    }
-};
+// The challenge selection/toggle menu used to live on a standalone Shrine of
+// Challenge gameobject. That's retired now - Sir Gideon (creature entry
+// 200000, see lua_scripts/sir_gideon_gossip.lua) hosts the same menu via
+// Eluna, which exposes the same GetPlayerSetting/UpdatePlayerSetting calls
+// this module's PlayerScript hooks already key off of.
 
 // Add all scripts in one
 void AddSC_mod_challenge_modes()
 {
     new ChallengeModes_WorldScript();
-    new gobject_challenge_modes();
     new ChallengeMode_Hardcore();
     new ChallengeMode_SemiHardcore();
     new ChallengeMode_SelfCrafted();
@@ -884,4 +908,5 @@ void AddSC_mod_challenge_modes()
     new ChallengeMode_VerySlowXpGain();
     new ChallengeMode_QuestXpOnly();
     new ChallengeMode_IronMan();
+    new ChallengeMode_Artisan();
 }

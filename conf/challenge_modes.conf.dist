@@ -25,6 +25,9 @@ ChallengeModes.Enable = 1
 #        VerySlowXpGain - Players receive 0.25x the normal amount of XP. Provides all rewards of SlowXpGain as well.
 #        QuestXpOnly - Players can receive XP only from quests
 #        IronManMode - Enforces the Iron Man ruleset (https://wowchallenges.com/challangeinfo/iron-man/)
+#        Artisan - Players gain experience only from professions (gathering and crafting). Requires
+#                  mod-profession-experience, which only awards profession XP to characters running
+#                  this challenge. Cannot be combined with IronMan, which unlearns trade skills.
 #
 #
 #    The options for each mode follow the same format. "<Challenge>" is replaced with the name of the challenge, such as Hardcore. The following options are possible:
@@ -130,3 +133,12 @@ IronMan.ItemRewardAmount = 1
 IronMan.DisableLevel = 0
 IronMan.XPMultiplier = 1
 IronMan.AchievementReward = ""
+
+Artisan.Enable = 1
+Artisan.TitleRewards = ""
+Artisan.XPMultiplier = 1
+Artisan.TalentRewards = "30 2, 50 2"
+Artisan.ItemRewards = "10 22999, 20 33224, 30 49343, 40 49290, 50 39656, 70 46171"
+Artisan.ItemRewardAmount = 1
+Artisan.DisableLevel = 0
+Artisan.AchievementReward = ""
